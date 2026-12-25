@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工厂调度中心 · PC 端管理演示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <aside class="stage-meta">
+      <p class="brand">Factory Dispatch · PC</p>
+      <h1>工厂调度中心<br />PC 端管理演示</h1>
+      <p class="lead">按客户架构图还原：以「调度中心」为现场收发核心，联动员工 / 客户 / 产品档案，沉淀生产进度、库存、计件报表与老板看板。交付形态为 <strong>PC 端管理软件</strong>（桌面壳 + 局域网服务），称重仪 / 扫码枪硬件可替换。</p>
+      <ul class="feat-list">
+        <li>来货入库 · 取样称重 · 批次登记</li>
+        <li>员工领料 · 刷工牌 · 扫框码 · 打小票</li>
+        <li>员工交货 · 对照原单 · 扣待交</li>
+        <li>成品出货 · 按批出库 · 双方确认</li>
+        <li>计件汇总 · 损耗报表 · 原单追溯</li>
+      </ul>
+      <div class="mode-switch" id="viewSwitch">
+        <button type="button" class="mode-btn active" data-view="pc">PC 调度台</button>
+        <button type="button" class="mode-btn" data-view="boss">老板看板</button>
+      </div>
+      <p class="hint">对标开源案例：<a href="https://github.com/likele001/cenkor_mes" target="_blank" rel="noopener">CenkorMES</a>（扫码报工 / 派工 / 计件算薪 / PC 后台 + 桌面壳）。本页为可交互需求演示，数据存本机浏览器。</p>
+      <button type="button" class="ghost-btn" id="resetBtn">重置演示数据</button>
+    </aside>
+
+    <div class="stage-frame" id="stageFrame"></div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
