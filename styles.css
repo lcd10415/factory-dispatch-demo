@@ -609,6 +609,98 @@ th {
   border: 1px solid #efd8b0;
 }
 
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding: 4px 0 8px;
+}
+.flow-step {
+  flex: 1;
+  min-width: 120px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  position: relative;
+}
+.flow-step + .flow-step { margin-left: 28px; }
+.flow-step + .flow-step::before {
+  content: "→";
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--steel);
+  font-weight: 700;
+  font-size: 16px;
+}
+.flow-step.done { border-color: #2d6a4f; background: #eef8f2; }
+.flow-step.current { border-color: var(--amber); background: var(--amber-soft); box-shadow: 0 0 0 2px rgba(196,122,26,0.15); }
+.flow-step.wait { opacity: 0.72; }
+.flow-step .n {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.flow-step h4 { margin: 4px 0; font-size: 14px; }
+.flow-step .bc {
+  font-family: var(--display);
+  font-size: 11px;
+  background: #111;
+  color: #fff;
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+.flow-step .meta { margin-top: 6px; font-size: 11px; color: var(--muted); }
+
+.badge-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.emp-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: linear-gradient(160deg, #fff, #f4f7fa);
+}
+.emp-card .idcard {
+  background: var(--steel-deep);
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-family: var(--display);
+}
+.emp-card .idcard .tiny { font-size: 10px; opacity: 0.7; }
+.emp-card .idcard .code {
+  margin-top: 6px;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+.emp-card .name { font-weight: 700; font-size: 14px; }
+.emp-card .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.scan-row {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.scan-row .field { flex: 1; min-width: 160px; }
+
+@media (max-width: 900px) {
+  .badge-cards { grid-template-columns: 1fr; }
+  .scale-board { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 1100px) {
   .stage {
     grid-template-columns: 1fr;

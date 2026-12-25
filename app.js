@@ -1,14 +1,14 @@
 (() => {
-  const STORE_KEY = "toy-pendant-dispatch-demo-v2";
+  const STORE_KEY = "toy-pendant-dispatch-demo-v3";
   const frame = document.getElementById("stageFrame");
   const viewSwitch = document.getElementById("viewSwitch");
   const resetBtn = document.getElementById("resetBtn");
 
   const seed = () => ({
     employees: [
-      { id: "E001", name: "小林", badge: "BD-2008", type: "外发工", process: "串扣" },
-      { id: "E002", name: "阿芳", badge: "BD-2001", type: "厂内工", process: "打钉" },
-      { id: "E003", name: "阿强", badge: "BD-2003", type: "厂内工", process: "打钉" },
+      { id: "E001", name: "小林", badge: "BD-2008", cardCode: "EMP-2008", type: "外发工", process: "串扣" },
+      { id: "E002", name: "阿芳", badge: "BD-2001", cardCode: "EMP-2001", type: "厂内工", process: "打钉" },
+      { id: "E003", name: "阿强", badge: "BD-2003", cardCode: "EMP-2003", type: "厂内工", process: "打钉" },
     ],
     customers: [
       { id: "C01", name: "童趣礼品", style: "小鹿挂件", material: "半成品公仔 + 银色龙虾扣" },
@@ -22,6 +22,12 @@
         unitWeightG: 13,
         aux: "银色龙虾扣",
         auxUnitG: 2.4,
+        steps: [
+          { name: "来料入库", code: "BC-鹿-IN", qty: 1000, status: "done" },
+          { name: "打钉", code: "BC-鹿-钉", qty: 650, status: "current" },
+          { name: "串扣", code: "BC-鹿-串", qty: 350, status: "current" },
+          { name: "成品出货", code: "BC-鹿-OUT", qty: 0, status: "wait" },
+        ],
       },
       {
         id: "P02",
@@ -30,6 +36,13 @@
         unitWeightG: 18,
         aux: "金色龙虾扣",
         auxUnitG: 2.6,
+        steps: [
+          { name: "来料入库", code: "BC-熊-IN", qty: 0, status: "wait" },
+          { name: "粘合", code: "BC-熊-粘", qty: 0, status: "wait" },
+          { name: "打钉", code: "BC-熊-钉", qty: 0, status: "wait" },
+          { name: "串扣", code: "BC-熊-串", qty: 0, status: "wait" },
+          { name: "成品出货", code: "BC-熊-OUT", qty: 0, status: "wait" },
+        ],
       },
     ],
     settings: {
@@ -261,9 +274,9 @@
   function renderMain() {
     const titles = {
       dispatch: ["调度中心", "一人收发台：称重发料 · 收货记账 · 打单（工人刷工牌即可）"],
-      employees: ["员工管理", "工牌识别 · 厂内 / 外发 · 可补打工牌"],
+      employees: ["员工管理", "每人一张工卡条码 · 刷卡领交 · 可补打工卡"],
       customers: ["客户管理", "客户 · 款式 · 物料分账（同款扣子不串客户）"],
-      products: ["产品管理", "工序路线 · 单件克重 · 辅料配比"],
+      products: ["产品管理", "多工序流程可视化 · 每环节独立条码 · 单件克重"],
       settings: ["系统设置", "多秤切换 · 容差 · 硬件型号可替换 · 权限"],
       production: ["生产管理", "待领 / 持有 / 欠数 / 已完成 · 转工序"],
       inventory: ["库存管理", "公仔主料 · 龙虾扣辅料 · 成品余额"],
@@ -283,14 +296,85 @@
 
   function pageContent() {
     if (page === "dispatch") return renderDispatch();
-    if (page === "employees") return simpleTable(["工号", "姓名", "工牌", "类型", "主工序"], state.employees.map((e) => [e.id, e.name, e.badge, e.type, e.process]));
+    if (page === "employees") return renderEmployees();
     if (page === "customers") return simpleTable(["客户", "款式", "关联物料"], state.customers.map((c) => [c.name, c.style, c.material]));
-    if (page === "products") return simpleTable(["产品", "工序", "单件重(g)", "辅料"], state.products.map((p) => [p.name, p.route, p.unitWeightG, p.aux]));
+    if (page === "products") return renderProducts();
     if (page === "settings") return renderSettings();
     if (page === "production") return renderProduction();
     if (page === "inventory") return renderInventory();
     if (page === "reports") return renderReports();
     return "";
+  }
+
+  function renderFlow(product, highlight) {
+    const steps = product.steps || [];
+    return `
+      <div class="flow">
+        ${steps
+          .map((s, i) => {
+            let cls = s.status || "wait";
+            if (highlight && s.name === highlight) cls = "current";
+            return `<div class="flow-step ${cls}">
+              <div class="n">工序 ${i + 1}</div>
+              <h4>${s.name}</h4>
+              <div class="bc">${s.code}</div>
+              <div class="meta">${s.qty ? `在制/累计 ${s.qty}` : "待进入"} · ${cls === "done" ? "已完成" : cls === "current" ? "进行中" : "未开始"}</div>
+            </div>`;
+          })
+          .join("")}
+      </div>`;
+  }
+
+  function renderEmployees() {
+    return `
+      <p class="story">客户补充：每个员工一张<strong>工卡</strong>。收发台刷工卡识别身份，工人不自己操作系统。</p>
+      <div class="badge-cards">
+        ${state.employees
+          .map(
+            (e) => `
+          <div class="emp-card">
+            <div class="idcard">
+              <div class="tiny">FACTORY WORK CARD · 工卡</div>
+              <div class="code">${e.cardCode}</div>
+              <div class="tiny" style="margin-top:6px">${e.badge}</div>
+            </div>
+            <div class="name">${e.name}</div>
+            <div class="sub">${e.type} · 主工序 ${e.process}</div>
+          </div>`
+          )
+          .join("")}
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <div class="panel-hd"><h3>工卡档案</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>工号</th><th>姓名</th><th>工卡条码</th><th>工牌号</th><th>类型</th><th>主工序</th></tr></thead>
+            <tbody>
+              ${state.employees
+                .map((e) => `<tr><td>${e.id}</td><td>${e.name}</td><td>${e.cardCode}</td><td>${e.badge}</td><td>${e.type}</td><td>${e.process}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function renderProducts() {
+    return state.products
+      .map(
+        (p) => `
+      <div class="panel">
+        <div class="panel-hd">
+          <h3>${p.name} · 工序流程</h3>
+          <span style="font-size:12px;color:var(--muted)">单件 ${p.unitWeightG}g · 辅料 ${p.aux}</span>
+        </div>
+        <div class="panel-bd">
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">客户反馈：多工序产品要把流程体现出来；每个环节有独立条码（料框/工序码）。</p>
+          ${renderFlow(p)}
+        </div>
+      </div>`
+      )
+      .join("");
   }
 
   function simpleTable(headers, rows) {
@@ -337,8 +421,13 @@
     if (op) return renderOpForm(op);
     const hold = state.tasks.filter((t) => t.status === "员工持有").length;
     const owed = state.tasks.reduce((n, t) => n + (t.owed || 0), 0);
+    const deer = state.products.find((p) => p.id === "P01");
     return `
-      <p class="story">样本场景：童趣礼品送来 <b>1,000</b> 个小鹿公仔 + <b>1,100</b> 银扣；先打钉再串扣。阿强已交回 350 打钉件给小林串扣；小林已交 200，仍欠 150。</p>
+      <p class="story">客户反馈：「流程差不多」——已补<strong>工序流程</strong>、<strong>每环节条码</strong>、<strong>员工工卡</strong>。样本：小鹿 1,000 个，打钉→串扣；小林串扣仍欠 150。</p>
+      <div class="panel">
+        <div class="panel-hd"><h3>小鹿挂件 · 工序流程（多环节可视化）</h3><span style="font-size:12px;color:var(--muted)">每环节独立条码</span></div>
+        <div class="panel-bd">${renderFlow(deer)}</div>
+      </div>
       <div class="grid-4">
         <div class="stat"><div class="k">来料入库</div><div class="v">${state.batch.inbound}</div><div class="s">个 · 小鹿</div></div>
         <div class="stat"><div class="k">员工持有单</div><div class="v">${hold}</div><div class="s">含外发</div></div>
@@ -346,7 +435,7 @@
         <div class="stat"><div class="k">计件累计</div><div class="v">${pieceSum()}</div><div class="s">件</div></div>
       </div>
       <div class="panel">
-        <div class="panel-hd"><h3>现场收发操作</h3><span style="font-size:12px;color:var(--muted)">原单可追溯 · 硬件联动</span></div>
+        <div class="panel-hd"><h3>现场收发操作</h3><span style="font-size:12px;color:var(--muted)">刷工卡 + 扫环节条码</span></div>
         <div class="panel-bd">
           <div class="ops">
             <button type="button" class="op-card" data-op="inbound"><span class="tag">IN</span><h4>来货入库</h4><p>取样 20 个打样 → 整批称重换算件数 · 银扣另记</p></button>
@@ -397,22 +486,52 @@
         <div class="field"><label>整批净重(g) · 自动</label><input id="fBatchW" type="number" value="13000" /></div>
         <div class="field"><label>银扣另入库(个)</label><input id="fAux" type="number" value="1100" /></div>`;
       side = `<div class="match-box"><div style="font-size:12px;color:var(--muted)">单件克重</div><div class="big" id="unitCalc">13.0 g</div><div class="hint-line">260g ÷ 20 ≈ 13g/个；13000g ÷ 13g = 1000 个入库</div></div>`;
-    } else if (type === "pick") {
+    } else     if (type === "pick") {
       const needG = 350 * 2.4;
       fields = `
-        <div class="field"><label>员工（刷工牌）</label><select id="fEmp">${empOpts}</select></div>
-        <div class="field"><label>工序框码</label><select id="fProc"><option value="nail">打钉 · BIN-钉</option><option value="hook" selected>串扣 · BIN-串</option></select></div>
+        <div class="field full">
+          <label>刷员工工卡</label>
+          <div class="scan-row">
+            <div class="field" style="margin:0"><input id="fCard" placeholder="扫工卡条码 EMP-xxxx" value="" /></div>
+            <button type="button" class="btn btn-amber" id="scanCard">模拟刷工卡</button>
+          </div>
+        </div>
+        <div class="field"><label>识别员工</label><select id="fEmp">${empOpts}</select></div>
+        <div class="field">
+          <label>扫工序环节条码</label>
+          <select id="fProc">
+            <option value="nail">打钉 · BC-鹿-钉</option>
+            <option value="hook" selected>串扣 · BC-鹿-串</option>
+          </select>
+        </div>
         <div class="field"><label>公仔称重(g)</label><input id="fWeight" type="number" value="4550" /></div>
         <div class="field"><label>应配银扣(g)</label><input id="fNeed" type="number" value="${needG}" readonly /></div>
         <div class="field full"><label>实发银扣称重(g) · 跟秤</label><input id="fAuxW" type="number" value="0" /></div>`;
-      side = `<div class="match-box" id="matchBox"><div style="font-size:12px;color:var(--muted)">辅料配重看板</div><div class="big">目标 ${needG} g</div><div class="hint-line" id="matchStatus">切换 2号秤 · 边加扣边看，达标变绿</div><span id="needAuxG" data-need="${needG}" hidden></span><div id="matchWeight" hidden></div></div>`;
+      side = `
+        <div class="match-box" id="matchBox">
+          <div style="font-size:12px;color:var(--muted)">当前环节条码</div>
+          <div class="big" style="font-size:18px;letter-spacing:0.08em">BC-鹿-串</div>
+          <div class="hint-line">多工序产品：扫对环节码才发料；错扫别家/别环节会拦截</div>
+          <div style="margin-top:10px;font-size:12px;color:var(--muted)">辅料目标 ${needG} g</div>
+          <div class="hint-line" id="matchStatus">切换 2号秤 · 边加扣边看，达标变绿</div>
+          <span id="needAuxG" data-need="${needG}" hidden></span>
+          <div id="matchWeight" hidden></div>
+        </div>`;
     } else if (type === "return") {
       fields = `
-        <div class="field"><label>员工</label><select id="fEmp">${empOpts}</select></div>
+        <div class="field full">
+          <label>刷员工工卡</label>
+          <div class="scan-row">
+            <div class="field" style="margin:0"><input id="fCard" placeholder="扫工卡条码 EMP-xxxx" value="" /></div>
+            <button type="button" class="btn btn-amber" id="scanCard">模拟刷工卡</button>
+          </div>
+        </div>
+        <div class="field"><label>识别员工</label><select id="fEmp">${empOpts}</select></div>
         <div class="field"><label>原单（持有中）</label><select id="fTask">${taskOpts || "<option value=''>暂无持有单</option>"}</select></div>
         <div class="field"><label>交回净重(g)</label><input id="fWeight" type="number" value="1911" /></div>
         <div class="field"><label>交回件数</label><input id="fQty" type="number" value="147" /></div>
         <div class="field full"><label>结清方式</label><select id="fClose"><option value="keep">保留欠数（还有货在家）</option><option value="settle">确认做完 · 容差内记损耗结清</option></select></div>`;
+      side = `<div class="match-box"><div style="font-size:12px;color:var(--muted)">原单追溯</div><div class="big" style="font-size:15px">工卡 + 环节条码 + 原领料单</div><div class="hint-line">交回后可转下一工序；点开数字可追到人·款·工序</div></div>`;
     } else {
       fields = `
         <div class="field"><label>客户</label><select id="fCust"><option>童趣礼品</option></select></div>
@@ -421,6 +540,8 @@
         <div class="field"><label>备注</label><input id="fNote" value="第一批提货" /></div>`;
     }
 
+    const deer = state.products.find((p) => p.id === "P01");
+    const highlight = type === "pick" || type === "return" ? (type === "pick" ? "串扣" : "串扣") : type === "inbound" ? "来料入库" : "成品出货";
     return `
       <div class="panel">
         <div class="panel-hd">
@@ -429,6 +550,7 @@
         </div>
         <div class="panel-bd">
           <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">${m.tip}</p>
+          <div style="margin-bottom:12px">${renderFlow(deer, highlight)}</div>
           ${scalePanel(side)}
           <div class="form-grid">${fields}</div>
           <div class="actions">
@@ -467,17 +589,23 @@
   }
 
   function renderProduction() {
+    const codeOf = (proc) => {
+      if (proc === "打钉") return "BC-鹿-钉";
+      if (proc === "串扣") return "BC-鹿-串";
+      if (proc === "粘合") return "BC-熊-粘";
+      return "-";
+    };
     return `
       <div class="panel">
         <div class="panel-hd"><h3>任务 · 欠数 · 转工序</h3></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>单号</th><th>工序</th><th>产品</th><th>持有人</th><th>领数</th><th>欠数</th><th>已计件</th><th>状态</th></tr></thead>
+            <thead><tr><th>单号</th><th>工序</th><th>环节条码</th><th>产品</th><th>持有人</th><th>领数</th><th>欠数</th><th>已计件</th><th>状态</th></tr></thead>
             <tbody>
               ${state.tasks
                 .map(
                   (t) => `<tr>
-                  <td>${t.id}</td><td>${t.process}</td><td>${t.product}</td><td>${t.heldBy}</td>
+                  <td>${t.id}</td><td>${t.process}</td><td>${codeOf(t.process)}</td><td>${t.product}</td><td>${t.heldBy}</td>
                   <td>${t.qty}</td><td>${t.owed}</td><td>${t.piece || 0}</td>
                   <td><span class="badge ${statusBadge(t.status)}">${t.status}</span></td>
                 </tr>`
@@ -567,6 +695,28 @@
         toast(`已切换 ${btn.textContent}`);
       });
     });
+
+    const scanCard = frame.querySelector("#scanCard");
+    if (scanCard) {
+      scanCard.addEventListener("click", () => {
+        const empSel = frame.querySelector("#fEmp");
+        const cardInput = frame.querySelector("#fCard");
+        const emp = state.employees.find((e) => e.id === empSel.value) || state.employees[0];
+        if (empSel) empSel.value = emp.id;
+        if (cardInput) cardInput.value = emp.cardCode;
+        toast(`已刷工卡 ${emp.cardCode} → ${emp.name}`);
+      });
+    }
+
+    const procSel = frame.querySelector("#fProc");
+    if (procSel) {
+      procSel.addEventListener("change", () => {
+        const code = procSel.value === "nail" ? "BC-鹿-钉" : "BC-鹿-串";
+        const box = frame.querySelector("#matchBox .big");
+        if (box) box.textContent = code;
+        toast(`已扫环节条码 ${code}`);
+      });
+    }
 
     const readBtn = frame.querySelector("#readScale");
     if (readBtn) {
